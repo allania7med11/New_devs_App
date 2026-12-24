@@ -143,3 +143,23 @@ async def get_tenant_properties(tenant_id: str) -> List[Dict[str, Any]]:
 
         # No mock fallback here: a shared mock list would leak other tenants' property names
         return []
+
+async def property_belongs_to_tenant(property_id: str, tenant_id: str) -> bool:
+    """
+    True if the property exists and belongs to the tenant.
+    """
+    from app.core.database_pool import DatabasePool
+    from sqlalchemy import text
+
+    db_pool = DatabasePool()
+    await db_pool.initialize()
+
+    if not db_pool.session_factory:
+        raise Exception("Database pool not available")
+
+    async with db_pool.get_session() as session:
+        result = await session.execute(
+            text("SELECT 1 FROM properties WHERE id = :property_id AND tenant_id = :tenant_id"),
+            {"property_id": property_id, "tenant_id": tenant_id},
+        )
+        return result.scalar_one_or_none() is not None
