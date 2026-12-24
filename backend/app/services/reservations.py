@@ -1,20 +1,15 @@
 from datetime import datetime
 from decimal import Decimal
 from typing import Dict, Any, List
+from zoneinfo import ZoneInfo
 
 async def calculate_monthly_summary(property_id: str, tenant_id: str, month: int, year: int) -> Dict[str, Any]:
     """
-    Revenue and reservation count for one month.
+    Revenue and reservation count for one month, in the property's local timezone.
     Same shape as calculate_total_revenue so the dashboard can use either.
     """
     from app.core.database_pool import DatabasePool
     from sqlalchemy import text
-
-    start_date = datetime(year, month, 1)
-    if month < 12:
-        end_date = datetime(year, month + 1, 1)
-    else:
-        end_date = datetime(year + 1, 1, 1)
 
     db_pool = DatabasePool()
     await db_pool.initialize()
@@ -23,6 +18,18 @@ async def calculate_monthly_summary(property_id: str, tenant_id: str, month: int
         raise Exception("Database pool not available")
 
     async with db_pool.get_session() as session:
+        # A property's month runs from local midnight to local midnight, not UTC
+        tz_result = await session.execute(
+            text("SELECT timezone FROM properties WHERE id = :property_id AND tenant_id = :tenant_id"),
+            {"property_id": property_id, "tenant_id": tenant_id},
+        )
+        tz = ZoneInfo(tz_result.scalar_one())
+        start_date = datetime(year, month, 1, tzinfo=tz)
+        if month < 12:
+            end_date = datetime(year, month + 1, 1, tzinfo=tz)
+        else:
+            end_date = datetime(year + 1, 1, 1, tzinfo=tz)
+
         result = await session.execute(
             text("""
                 SELECT SUM(total_amount) as total, COUNT(*) as reservation_count
