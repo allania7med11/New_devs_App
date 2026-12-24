@@ -21,3 +21,6 @@ demo-rounding-add:
 demo-rounding-remove:
 	$(PSQL) "DELETE FROM reservations WHERE id = 'res-demo-rounding';"
 	docker compose exec redis redis-cli FLUSHALL
+
+test:
+	docker compose exec backend python -m pytest -v
