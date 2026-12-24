@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { RevenueSummary } from "./RevenueSummary";
 import { SecureAPI } from "../lib/secureApi";
+import { MonthPicker, Period } from "./MonthPicker";
 
 interface Property {
   id: string;
@@ -11,6 +12,7 @@ const Dashboard: React.FC = () => {
   const [properties, setProperties] = useState<Property[]>([]);
   const [selectedProperty, setSelectedProperty] = useState('');
   const [propertiesError, setPropertiesError] = useState('');
+  const [period, setPeriod] = useState<Period | null>(null); // null = all time
 
   useEffect(() => {
     const fetchProperties = async () => {
@@ -44,27 +46,35 @@ const Dashboard: React.FC = () => {
                 </p>
               </div>
               
-              {/* Property Selector */}
-              <div className="flex flex-col sm:items-end">
-                <label className="text-xs font-medium text-gray-700 mb-1">Select Property</label>
-                <select
-                  value={selectedProperty}
-                  onChange={(e) => setSelectedProperty(e.target.value)}
-                  className="block w-full sm:w-auto min-w-[200px] px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 text-sm"
-                >
-                  {properties.map((property) => (
-                    <option key={property.id} value={property.id}>
-                      {property.name}
-                    </option>
-                  ))}
-                </select>
+              <div className="flex flex-col sm:flex-row gap-4">
+                {/* Month Selector */}
+                <div className="flex flex-col sm:items-end">
+                  <label className="text-xs font-medium text-gray-700 mb-1">Select Month</label>
+                  <MonthPicker value={period} onChange={setPeriod} />
+                </div>
+
+                {/* Property Selector */}
+                <div className="flex flex-col sm:items-end">
+                  <label className="text-xs font-medium text-gray-700 mb-1">Select Property</label>
+                  <select
+                    value={selectedProperty}
+                    onChange={(e) => setSelectedProperty(e.target.value)}
+                    className="block w-full sm:w-auto min-w-[200px] px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 text-sm"
+                  >
+                    {properties.map((property) => (
+                      <option key={property.id} value={property.id}>
+                        {property.name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
               </div>
             </div>
           </div>
 
           <div className="space-y-6">
             {propertiesError && <p className="text-sm text-red-600">{propertiesError}</p>}
-            {selectedProperty && <RevenueSummary propertyId={selectedProperty} />}
+            {selectedProperty && <RevenueSummary propertyId={selectedProperty} month={period?.month} year={period?.year} />}
           </div>
         </div>
       </div>
