@@ -1450,6 +1450,13 @@ export class SecureAPIClient {
 
   // ============= DASHBOARD API =============
   /**
+   * Get the properties that belong to the current tenant
+   */
+  async getDashboardProperties() {
+    return this.request<{ id: string; name: string; timezone: string }[]>('/api/v1/dashboard/properties');
+  }
+
+  /**
    * Get dashboard summary with optional simulation header
    */
   async getDashboardSummary(propertyId: string, options?: { simulatedTenant?: string, timestamp?: number }) {
