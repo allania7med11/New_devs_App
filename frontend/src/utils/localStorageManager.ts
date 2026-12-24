@@ -10,9 +10,15 @@
 import { storageManager, STORAGE_KEYS } from './StorageManager';
 import { storageHealthChecker } from './StorageHealthChecker';
 import { storageRecoverySystem } from './StorageRecoverySystem';
+import { STORAGE_VERSION_KEY } from './storageKeys';
 
-const STORAGE_VERSION_KEY = 'app_storage_version';
 const CURRENT_VERSION = '2.0.0'; // Keep at 2.0.0 to avoid forcing migration on existing users
+const AUTH_TOKEN_KEY = 'base360-auth-token';
+
+// Keys a migration must never delete
+function isEssentialKey(key: string): boolean {
+  return key === AUTH_TOKEN_KEY || key.includes('supabase') || key.includes('sb-');
+}
 
 interface StorageSchema {
   version: string;
@@ -113,7 +119,7 @@ class LocalStorageManager {
       
       for (let i = 0; i < localStorage.length; i++) {
         const key = localStorage.key(i);
-        if (key && (key.includes('supabase') || key.includes('sb-'))) {
+        if (key && isEssentialKey(key)) {
           const value = localStorage.getItem(key);
           if (value) {
             preservedData[key] = value;
@@ -239,7 +245,7 @@ class LocalStorageManager {
     
     for (let i = 0; i < localStorage.length; i++) {
       const key = localStorage.key(i);
-      if (key && (key.includes('supabase') || key.includes('sb-'))) {
+      if (key && isEssentialKey(key)) {
         const value = localStorage.getItem(key);
         if (value) {
           preservedData[key] = value;

@@ -11,6 +11,7 @@
 
 import { storageManager, STORAGE_KEYS } from './StorageManager';
 import { supabase } from '../lib/supabase';
+import { STORAGE_VERSION_KEY } from './storageKeys';
 
 export interface StorageHealthReport {
   overall_health: 'healthy' | 'degraded' | 'corrupted' | 'critical';
@@ -164,6 +165,8 @@ export class StorageHealthChecker {
     for (let i = 0; i < localStorage.length; i++) {
       const key = localStorage.key(i);
       if (!key) continue;
+      // The storage version is saved as plain text on purpose, so it is not corruption
+      if (key === STORAGE_VERSION_KEY) continue;
       
       try {
         const value = localStorage.getItem(key);
